@@ -129,9 +129,10 @@ module.exports = class Device {
     if (level > 100 || level < 0) return;
     if (!this.connected) await this.connectAndGetWriteCharacteristics();
     if (this.write) {
-      this.hue = hue;
-      const rgb = hslToRgb(hue / 360, this.saturation / 100, level / 100);
-      this.set_rgb(rgb[0], rgb[1], rgb[2]);
+      this.brightness = level;
+      this.l = level / 100;
+      const rgb = hslToRgb(this.hue / 360, this.saturation / 100, this.l);
+      await this.set_rgb(rgb[0], rgb[1], rgb[2]);
       this.debounceDisconnect();
     };
   }
