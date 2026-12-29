@@ -108,16 +108,14 @@ module.exports = class Device {
   async set_power(status) {
     if (!this.connected) await this.connectAndGetWriteCharacteristics();
     if (this.write) {
+      let buffer;
       if (status == true) {
-      const buffer = Buffer.from(
-        `6996060101ffffff7f`,
-        "hex"
-      )};
-      if (status == false) {
-      const buffer = Buffer.from(
-        `6996020100`,
-        "hex"
-      )}
+        buffer = Buffer.from(`6996060101ffffff7f`, "hex");
+      } else if (status == false) {
+        buffer = Buffer.from(`6996020100`, "hex");
+      } else {
+        throw new TypeError("Power status must be true or false");
+      }
       log(buffer);
       this.write.write(buffer, true, (err) => {
         if (err) console.log("Error:", err);
