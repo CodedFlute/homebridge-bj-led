@@ -84,7 +84,7 @@ module.exports = class Device {
     this.connected = true;
     const { characteristics } =
       await this.peripheral.discoverSomeServicesAndCharacteristicsAsync(
-        ["ee01"],
+        ["eea0"],
         ["ee02"]
       );
     this.write = characteristics[0];

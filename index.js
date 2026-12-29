@@ -57,8 +57,10 @@ LedStrip.prototype = {
   },
   setPower: function (on, callback) {
     this.log('Homekit Gave New Power State' + ' ' + on);
-    this.device.set_power(on);
-    callback(null);
+    this.device.set_power(on).then(
+      () => callback(null),
+      (error) => callback(error instanceof Error ? error : new Error(String(error)))
+    );
   },
   getBrightness: function (callback) {
     this.log('Homekit Asked Brightness');
@@ -66,23 +68,29 @@ LedStrip.prototype = {
   },
   setBrightness: function (brightness, callback) {
     this.log('Homekit Set Brightness', brightness);
-    this.device.set_brightness(brightness);
-    callback(null);
+    this.device.set_brightness(brightness).then(
+      () => callback(null),
+      (error) => callback(error instanceof Error ? error : new Error(String(error)))
+    );
   },
   getHue: function (callback) {
     callback(null, this.device.hue);
   },
   setHue: function (hue, callback) {
     this.log('Homekit Set Hue', hue);
-    this.device.set_hue(hue);
-    callback(null);
+    this.device.set_hue(hue).then(
+      () => callback(null),
+      (error) => callback(error instanceof Error ? error : new Error(String(error)))
+    );
   },
   getSaturation: function (callback) {
     callback(null, this.device.saturation);
   },
   setSaturation: function (saturation, callback) {
     this.log('Homekit Set Saturation', saturation);
-    this.device.set_saturation(saturation);
-    callback(null);
+    this.device.set_saturation(saturation).then(
+      () => callback(null),
+      (error) => callback(error instanceof Error ? error : new Error(String(error)))
+    );
   }
 };
