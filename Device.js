@@ -8,26 +8,32 @@ noble.on("stateChange", (state) => {
   }
 });
 
-function hslToRgb(h, s, l) {
-  var r, g, b;
+function hsvToRgb(h, s, v) {
+  const i = Math.floor(h * 6);
+  const f = h * 6 - i;
+  const p = v * (1 - s);
+  const q = v * (1 - f * s);
+  const t = v * (1 - (1 - f) * s);
+  let r, g, b;
 
-  if (s == 0) {
-    r = g = b = l; // achromatic
-  } else {
-    var hue2rgb = function hue2rgb(p, q, t) {
-      if (t < 0) t += 1;
-      if (t > 1) t -= 1;
-      if (t < 1 / 6) return p + (q - p) * 6 * t;
-      if (t < 1 / 2) return q;
-      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-      return p;
-    };
-
-    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-    var p = 2 * l - q;
-    r = hue2rgb(p, q, h + 1 / 3);
-    g = hue2rgb(p, q, h);
-    b = hue2rgb(p, q, h - 1 / 3);
+  switch (i % 6) {
+    case 0:
+      [r, g, b] = [v, t, p];
+      break;
+    case 1:
+      [r, g, b] = [q, v, p];
+      break;
+    case 2:
+      [r, g, b] = [p, v, t];
+      break;
+    case 3:
+      [r, g, b] = [p, q, v];
+      break;
+    case 4:
+      [r, g, b] = [t, p, v];
+      break;
+    default:
+      [r, g, b] = [v, p, q];
   }
 
   return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
@@ -45,7 +51,6 @@ module.exports = class Device {
     this.brightness = 100;
     this.hue = 0;
     this.saturation = 0;
-    this.l = 0.5;
     this.peripheral = undefined;
     this.r = 1;
     this.g = 1;
@@ -130,8 +135,11 @@ module.exports = class Device {
     if (!this.connected) await this.connectAndGetWriteCharacteristics();
     if (this.write) {
       this.brightness = level;
-      this.l = level / 100;
-      const rgb = hslToRgb(this.hue / 360, this.saturation / 100, this.l);
+      const rgb = hsvToRgb(
+        this.hue / 360,
+        this.saturation / 100,
+        this.brightness / 100
+      );
       await this.set_rgb(rgb[0], rgb[1], rgb[2]);
       this.debounceDisconnect();
     };
@@ -158,8 +166,12 @@ module.exports = class Device {
     if (!this.connected) await this.connectAndGetWriteCharacteristics();
     if (this.write) {
       this.hue = hue;
-      const rgb = hslToRgb(hue / 360, this.saturation / 100, this.l);
-      this.set_rgb(rgb[0], rgb[1], rgb[2]);
+      const rgb = hsvToRgb(
+        this.hue / 360,
+        this.saturation / 100,
+        this.brightness / 100
+      );
+      await this.set_rgb(rgb[0], rgb[1], rgb[2]);
       this.debounceDisconnect();
     }
   }
@@ -168,8 +180,12 @@ module.exports = class Device {
     if (!this.connected) await this.connectAndGetWriteCharacteristics();
     if (this.write) {
       this.saturation = saturation;
-      const rgb = hslToRgb(this.hue / 360, saturation / 100, this.l);
-      this.set_rgb(rgb[0], rgb[1], rgb[2]);
+      const rgb = hsvToRgb(
+        this.hue / 360,
+        this.saturation / 100,
+        this.brightness / 100
+      );
+      await this.set_rgb(rgb[0], rgb[1], rgb[2]);
       this.debounceDisconnect();
     }
   }
